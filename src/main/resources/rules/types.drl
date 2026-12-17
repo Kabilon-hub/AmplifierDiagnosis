@@ -57,3 +57,10 @@ declare enum ChannelStatus
 
     fullName : String;
 end
+
+declare enum PowerLight
+    PILOT_LAMP("Pilot lamp"),
+    TUBES("Tubes");
+
+    fullName : String;
+end

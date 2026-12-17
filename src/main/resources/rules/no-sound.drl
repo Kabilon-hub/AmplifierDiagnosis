@@ -10,14 +10,17 @@ when
 then
     Map options = new LinkedHashMap();
 
-    options.put(YesNo.YES, YesNo.YES.getFullName());
-    options.put(YesNo.NO, YesNo.NO.getFullName());
+    options.put(PowerLight.PILOT_LAMP,
+                PowerLight.PILOT_LAMP.getFullName());
+
+    options.put(PowerLight.TUBES,
+                PowerLight.TUBES.getFullName());
 
     Question question = new Question();
     question.setTopic("lights");
-    question.setText("Are the pilot lamp and tubes lit?");
+    question.setText("Which elements are lit?");
     question.setOptions(options);
-    question.setMultiple(false);
+    question.setMultiple(true);
 
     insert(question);
 end
@@ -25,7 +28,9 @@ end
 rule "Check controls"
 when
     AmplifierProblem(symptom == Symptom.NO_SOUND)
-    Question(topic == "lights", answers contains YesNo.YES)
+    Question(topic == "lights",
+             answers contains PowerLight.PILOT_LAMP,
+             answers contains PowerLight.TUBES)
     not Question(topic == "controls")
 then
     Map options = new LinkedHashMap();
@@ -45,7 +50,9 @@ end
 rule "Check wall outlet"
 when
     AmplifierProblem(symptom == Symptom.NO_SOUND)
-    Question(topic == "lights", answers contains YesNo.NO)
+    Question(topic == "lights",
+             answers != null,
+             answers.size() == 0)
     not Question(topic == "outlet")
 then
     Map options = new LinkedHashMap();
@@ -221,13 +228,42 @@ then
     insert(question);
 end
 
-rule "Speaker leads or transformer problem"
+rule "Check speaker leads"
 when
     AmplifierProblem(symptom == Symptom.NO_SOUND)
     Question(topic == "speaker", answers contains YesNo.YES)
+    not Question(topic == "speaker_leads")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("speaker_leads");
+    question.setText("Did the technician identify defective speaker leads?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Defective speaker leads"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "speaker_leads", answers contains YesNo.YES)
     not Diagnosis()
 then
-    insert(new Diagnosis("Speaker OK. Possible problem with speaker leads or output transformer. Take the amplifier to a repair service."));
+    insert(new Diagnosis("Have the speaker leads repaired."));
+end
+
+rule "Possible output transformer problem"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "speaker_leads", answers contains YesNo.NO)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Possible output transformer problem. Take the amplifier to a competent repair service."));
 end
 
 rule "Defective speaker"
@@ -311,6 +347,17 @@ when
     AmplifierProblem(symptom == Symptom.NO_SOUND)
     Question(topic == "short_test",
              answers contains ShortTestResult.FUSE_BLOWS_REPEATEDLY)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Take the amplifier to a competent repair service."));
+end
+
+rule "Partial power indicators"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "lights",
+             answers != null,
+             answers.size() == 1)
     not Diagnosis()
 then
     insert(new Diagnosis("Take the amplifier to a competent repair service."));

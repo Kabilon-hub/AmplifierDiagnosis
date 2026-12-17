@@ -32,7 +32,6 @@ when
     not AmplifierProblem()
 then
     insert(new AmplifierProblem(Symptom.NO_SOUND));
-    System.out.println("No sound");
 end
 
 rule "Distorted sound selected"
@@ -43,5 +42,4 @@ when
     not AmplifierProblem()
 then
     insert(new AmplifierProblem(Symptom.DISTORTED_SOUND));
-    System.out.println("Distorted sound");
 end
