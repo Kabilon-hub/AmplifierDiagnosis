@@ -1,0 +1,294 @@
+package rules
+
+import java.util.Map;
+import java.util.LinkedHashMap;
+
+rule "Check distorted sound channels"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    not Question(topic == "channels")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(ChannelStatus.ALL_CHANNELS,
+                ChannelStatus.ALL_CHANNELS.getFullName());
+
+    options.put(ChannelStatus.ONE_CHANNEL,
+                ChannelStatus.ONE_CHANNEL.getFullName());
+
+    Question question = new Question();
+    question.setTopic("channels");
+    question.setText("On which channels is the sound distorted?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Check distorted sound controls"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "channels",
+             answers contains ChannelStatus.ALL_CHANNELS)
+    not Question(topic == "distorted_controls")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("distorted_controls");
+    question.setText("Adjust the controls, especially the volume. Is the sound OK now?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Distorted sound incorrect settings"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "distorted_controls",
+             answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Sound OK after proper control adjustments."));
+end
+
+rule "Check preamp tubes"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "channels",
+             answers contains ChannelStatus.ONE_CHANNEL)
+    not Question(topic == "preamp_tubes")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("preamp_tubes");
+    question.setText("Is the sound OK after the technician replaced the preamp tubes?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Defective preamp tube"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "preamp_tubes",
+             answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Sound OK after preamp tube replacement."));
+end
+
+rule "Preamp problem remains"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "preamp_tubes",
+             answers contains YesNo.NO)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Take the amplifier to a competent repair service."));
+end
+
+rule "Check instrument and cable"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "distorted_controls",
+             answers contains YesNo.NO)
+    not Question(topic == "instrument_cable")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("instrument_cable");
+    question.setText("Is the sound OK after testing with a working instrument and cable?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Defective instrument or cable"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "instrument_cable",
+             answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Sound OK. Repair the instrument, pickup or cable."));
+end
+
+rule "Check tube connections"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "instrument_cable",
+             answers contains YesNo.NO)
+    not Question(topic == "tube_connections")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("tube_connections");
+    question.setText("Is the sound OK after the technician checked and secured the tubes and internal connections?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Loose tubes or connections"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "tube_connections",
+             answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Sound OK. Loose tubes or internal connections caused the problem."));
+end
+
+rule "Check output tubes"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "tube_connections",
+             answers contains YesNo.NO)
+    not Question(topic == "output_tubes")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("output_tubes");
+    question.setText("Is the sound OK after the technician replaced the output tubes?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Defective output tubes"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "output_tubes",
+             answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Sound OK after output tube replacement."));
+end
+
+rule "Check rectifier tube"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "output_tubes",
+             answers contains YesNo.NO)
+    not Question(topic == "rectifier_tube")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("rectifier_tube");
+    question.setText("Is the sound OK after the technician replaced the rectifier tube?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Defective rectifier tube"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "rectifier_tube",
+             answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Sound OK after rectifier tube replacement."));
+end
+
+rule "Check remaining tubes"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "rectifier_tube",
+             answers contains YesNo.NO)
+    not Question(topic == "remaining_tubes")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("remaining_tubes");
+    question.setText("Is the sound OK after the technician replaced the remaining tubes?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Defective remaining tubes"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "remaining_tubes",
+             answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Sound OK after replacement of the remaining tubes."));
+end
+
+rule "Check distorted speaker"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "remaining_tubes",
+             answers contains YesNo.NO)
+    not Question(topic == "distorted_speaker")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("distorted_speaker");
+    question.setText("Did the technician identify the speaker as the source of distortion?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Defective distorted speaker"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "distorted_speaker",
+             answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Defective speaker. Have the speaker replaced."));
+end
+
+rule "Amplifier distortion remains"
+when
+    AmplifierProblem(symptom == Symptom.DISTORTED_SOUND)
+    Question(topic == "distorted_speaker",
+             answers contains YesNo.NO)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Take the amplifier to a competent repair service."));
+end

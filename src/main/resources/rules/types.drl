@@ -50,3 +50,10 @@ declare enum ShortTestResult
 
     fullName : String;
 end
+
+declare enum ChannelStatus
+    ALL_CHANNELS("All channels or a single-channel amplifier"),
+    ONE_CHANNEL("Only one of multiple channels");
+
+    fullName : String;
+end
