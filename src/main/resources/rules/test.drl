@@ -1,7 +1,0 @@
-package rules
-
-rule "Test"
-when
-then
-    System.out.println("Drools works!");
-end

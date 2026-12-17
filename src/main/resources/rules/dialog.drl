@@ -1,0 +1,24 @@
+package rules
+
+import pl.put.GUI;
+
+rule "Ask question"
+no-loop true
+when
+    $question : Question(answers == null)
+then
+    modify($question) {
+        setAnswers(GUI.ask(
+            $question.getText(),
+            $question.getOptions(),
+            $question.isMultiple()
+        ))
+    }
+end
+
+rule "Show diagnosis"
+when
+    $diagnosis : Diagnosis()
+then
+    GUI.showDiagnosis($diagnosis.getText());
+end

@@ -1,0 +1,47 @@
+package rules
+
+import java.util.Map;
+import java.util.LinkedHashMap;
+
+rule "Ask about amplifier problem"
+when
+    not Question(topic == "symptom")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(Symptom.NO_SOUND,
+                Symptom.NO_SOUND.getFullName());
+
+    options.put(Symptom.DISTORTED_SOUND,
+                Symptom.DISTORTED_SOUND.getFullName());
+
+    Question question = new Question();
+    question.setTopic("symptom");
+    question.setText("What problem occurs in the amplifier?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "No sound selected"
+when
+    Question(topic == "symptom",
+             answers != null,
+             answers contains Symptom.NO_SOUND)
+    not AmplifierProblem()
+then
+    insert(new AmplifierProblem(Symptom.NO_SOUND));
+    System.out.println("No sound");
+end
+
+rule "Distorted sound selected"
+when
+    Question(topic == "symptom",
+             answers != null,
+             answers contains Symptom.DISTORTED_SOUND)
+    not AmplifierProblem()
+then
+    insert(new AmplifierProblem(Symptom.DISTORTED_SOUND));
+    System.out.println("Distorted sound");
+end

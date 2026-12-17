@@ -1,0 +1,24 @@
+package rules
+
+declare enum Symptom
+    NO_SOUND("No sound"),
+    DISTORTED_SOUND("Distorted sound");
+
+    fullName : String;
+end
+
+declare AmplifierProblem
+    symptom : Symptom
+end
+
+declare Question
+    topic : String
+    text : String
+    options : java.util.Map
+    multiple : boolean
+    answers : java.util.List
+end
+
+declare Diagnosis
+    text : String
+end
