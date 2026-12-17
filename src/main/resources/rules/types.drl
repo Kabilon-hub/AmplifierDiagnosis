@@ -22,3 +22,31 @@ end
 declare Diagnosis
     text : String
 end
+
+declare enum YesNo
+    YES("Yes"),
+    NO("No");
+
+    fullName : String;
+end
+
+declare enum HumTestResult
+    NO_CHANGE("No change in hum level"),
+    LOUD_HUM("Loud hum");
+
+    fullName : String;
+end
+
+declare enum FuseStatus
+    FUSE_OK("Fuse OK"),
+    FUSE_BLOWN("Fuse blown");
+
+    fullName : String;
+end
+
+declare enum ShortTestResult
+    AMP_OK("Amplifier OK after tube replacement"),
+    FUSE_BLOWS_REPEATEDLY("Fuse blows repeatedly");
+
+    fullName : String;
+end

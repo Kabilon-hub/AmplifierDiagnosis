@@ -1,0 +1,317 @@
+package rules
+
+import java.util.Map;
+import java.util.LinkedHashMap;
+
+rule "Check pilot lamp and tubes"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    not Question(topic == "lights")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("lights");
+    question.setText("Are the pilot lamp and tubes lit?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Check controls"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "lights", answers contains YesNo.YES)
+    not Question(topic == "controls")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("controls");
+    question.setText("Check amplifier and instrument controls. Is the sound restored?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Check wall outlet"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "lights", answers contains YesNo.NO)
+    not Question(topic == "outlet")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("outlet");
+    question.setText("Is there power in the wall outlet?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Incorrect control settings"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "controls", answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Sound OK. Controls were not adjusted correctly."));
+end
+
+rule "No power in wall outlet"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "outlet", answers contains YesNo.NO)
+    not Diagnosis()
+then
+    insert(new Diagnosis("No power in the wall outlet. Have the power supply checked."));
+end
+
+rule "Check hum"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "controls", answers contains YesNo.NO)
+    not Question(topic == "hum")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("hum");
+    question.setText("Can you hear a hum?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Check instrument input"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "hum", answers contains YesNo.YES)
+    not Question(topic == "input_test")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(HumTestResult.NO_CHANGE,
+                HumTestResult.NO_CHANGE.getFullName());
+
+    options.put(HumTestResult.LOUD_HUM,
+                HumTestResult.LOUD_HUM.getFullName());
+
+    Question question = new Question();
+    question.setTopic("input_test");
+    question.setText("What was the result of the technician's input test?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Instrument cable problem"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "input_test",
+             answers contains HumTestResult.NO_CHANGE)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Check the cable between the instrument and amplifier. Replace it if necessary."));
+end
+
+rule "Instrument pickup problem"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "input_test",
+             answers contains HumTestResult.LOUD_HUM)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Check and repair the instrument pickup."));
+end
+
+rule "Check tubes"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "hum", answers contains YesNo.NO)
+    not Question(topic == "tubes")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("tubes");
+    question.setText("Was the sound restored after the technician replaced the tubes?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Defective tubes"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "tubes", answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Sound OK. Defective tubes were replaced."));
+end
+
+rule "Check speaker circuit"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "tubes", answers contains YesNo.NO)
+    not Question(topic == "speaker_circuit")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("speaker_circuit");
+    question.setText("Were clicks audible during the technician's speaker circuit test?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Speaker circuit OK"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "speaker_circuit", answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Speaker, leads and output transformer secondary are OK. Take the amplifier to a repair service."));
+end
+
+rule "Check speaker"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "speaker_circuit", answers contains YesNo.NO)
+    not Question(topic == "speaker")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(YesNo.YES, YesNo.YES.getFullName());
+    options.put(YesNo.NO, YesNo.NO.getFullName());
+
+    Question question = new Question();
+    question.setTopic("speaker");
+    question.setText("Were clicks audible during the technician's direct speaker test?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Speaker leads or transformer problem"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "speaker", answers contains YesNo.YES)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Speaker OK. Possible problem with speaker leads or output transformer. Take the amplifier to a repair service."));
+end
+
+rule "Defective speaker"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "speaker", answers contains YesNo.NO)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Possible defective speaker voice coil. Have the speaker replaced."));
+end
+
+rule "Check fuse"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "outlet", answers contains YesNo.YES)
+    not Question(topic == "fuse")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(FuseStatus.FUSE_OK,
+                FuseStatus.FUSE_OK.getFullName());
+
+    options.put(FuseStatus.FUSE_BLOWN,
+                FuseStatus.FUSE_BLOWN.getFullName());
+
+    Question question = new Question();
+    question.setTopic("fuse");
+    question.setText("What was the result of the technician's fuse check?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Check power cord and switch"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "fuse",
+             answers contains FuseStatus.FUSE_OK)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Have the power cord, plug and on-off switch checked."));
+end
+
+rule "Check short circuit"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "fuse",
+             answers contains FuseStatus.FUSE_BLOWN)
+    not Question(topic == "short_test")
+then
+    Map options = new LinkedHashMap();
+
+    options.put(ShortTestResult.AMP_OK,
+                ShortTestResult.AMP_OK.getFullName());
+
+    options.put(ShortTestResult.FUSE_BLOWS_REPEATEDLY,
+                ShortTestResult.FUSE_BLOWS_REPEATEDLY.getFullName());
+
+    Question question = new Question();
+    question.setTopic("short_test");
+    question.setText("What was the result of the technician's short circuit and tube checks?");
+    question.setOptions(options);
+    question.setMultiple(false);
+
+    insert(question);
+end
+
+rule "Shorted tube replaced"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "short_test",
+             answers contains ShortTestResult.AMP_OK)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Amplifier OK. Shorted tube was replaced."));
+end
+
+rule "Fuse blows repeatedly"
+when
+    AmplifierProblem(symptom == Symptom.NO_SOUND)
+    Question(topic == "short_test",
+             answers contains ShortTestResult.FUSE_BLOWS_REPEATEDLY)
+    not Diagnosis()
+then
+    insert(new Diagnosis("Take the amplifier to a competent repair service."));
+end
